@@ -5,6 +5,8 @@ import torch
 import numpy as np
 from tqdm import tqdm
 from collections import defaultdict
+import pickle
+import os.path as osp
 
 from hmr4d.utils.seq_utils import (
     get_frame_id_list_from_mask,
@@ -72,13 +74,21 @@ class Tracker:
 
         return id_to_frame_ids, id_to_bbx_xyxys, id_sorted
 
-    def get_one_track(self, video_path):
-        # track
-        track_history = self.track(video_path)
+    def get_one_track(self, video_path, sorted_track_id):
+        track_path = f'{video_path[:-4]}_track.pkl'
+        if osp.exists(track_path):
+            with open(track_path, 'rb') as fh:
+                track_history = pickle.load(fh)
+        else:
+            # track
+            track_history = self.track(video_path)
+            with open(track_path, 'wb') as fh:
+                pickle.dump(track_history, fh)
 
         # parse track_history & use top1 track
         id_to_frame_ids, id_to_bbx_xyxys, id_sorted = self.sort_track_length(track_history, video_path)
-        track_id = id_sorted[0]
+        assert sorted_track_id < len(id_sorted)
+        track_id = id_sorted[sorted_track_id]
         frame_ids = torch.tensor(id_to_frame_ids[track_id])  # (N,)
         bbx_xyxys = torch.tensor(id_to_bbx_xyxys[track_id])  # (N, 4)
 

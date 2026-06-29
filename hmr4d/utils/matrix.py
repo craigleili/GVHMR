@@ -222,7 +222,7 @@ def tan_norm2rotmat(tan_norm):
         rotmat = torch.zeros(tan_norm.shape[:-1] + (3, 3), device=tan_norm.device)
         tan = torch.flip(tan, dims=[-1])
         norm = torch.flip(norm, dims=[-1])
-        other = torch.cross(tan, norm)
+        other = torch.linalg.cross(tan, norm)
     else:
         raise ValueError
     rotmat[..., 2, :] = tan
@@ -663,7 +663,7 @@ def get_rot_mat_from_forward(forward):
     right[..., 0] = forward[..., 2]
     right[..., 1] = 0.0
     right[..., 2] = -forward[..., 0]
-    # right = torch.cross(mat[..., 1], forward)  # cannot backward
+    # right = torch.linalg.cross(mat[..., 1], forward)  # cannot backward
 
     mat[..., 2] = normalized(forward)
     right = normalized(right)
@@ -683,7 +683,7 @@ def get_rot_mat_from_forward_up(forward, up):
     """
     if isinstance(forward, torch.Tensor):
         mat = torch.eye(3, device=forward.device).repeat(forward.shape[:-1] + (1, 1))
-        right = torch.cross(up, forward)
+        right = torch.linalg.cross(up, forward)
     elif isinstance(forward, np.ndarray):
         mat = np.eye(3, dtype=np.float32)
         for _ in range(len(forward.shape) - 1):
@@ -800,7 +800,7 @@ def get_forward_from_pos(pos):
     cross_hip = pos[..., 0, r_hip, :] - pos[..., 0, l_hip, :]
     cross_sdr = pos[..., 0, r_sdr, :] - pos[..., 0, l_sdr, :]
     cross_vec = cross_hip + cross_sdr  # (3, )
-    forward_vec = torch.cross(pos_y_vec, cross_vec, dim=-1)
+    forward_vec = torch.linalg.cross(pos_y_vec, cross_vec, dim=-1)
     forward_vec = normalized(forward_vec)
     return forward_vec
 
@@ -1328,7 +1328,7 @@ def quat_rotate(q, v):
     q_w = q[:, -1]
     q_vec = q[:, :3]
     a = v * (2.0 * q_w**2 - 1.0).unsqueeze(-1)
-    b = torch.cross(q_vec, v, dim=-1) * q_w.unsqueeze(-1) * 2.0
+    b = torch.linalg.cross(q_vec, v, dim=-1) * q_w.unsqueeze(-1) * 2.0
     c = q_vec * torch.bmm(q_vec.view(shape[0], 1, 3), v.view(shape[0], 3, 1)).squeeze(-1) * 2.0
     return a + b + c
 
@@ -1338,7 +1338,7 @@ def quat_rotate_inverse(q, v):
     q_w = q[:, -1]
     q_vec = q[:, :3]
     a = v * (2.0 * q_w**2 - 1.0).unsqueeze(-1)
-    b = torch.cross(q_vec, v, dim=-1) * q_w.unsqueeze(-1) * 2.0
+    b = torch.linalg.cross(q_vec, v, dim=-1) * q_w.unsqueeze(-1) * 2.0
     c = q_vec * torch.bmm(q_vec.view(shape[0], 1, 3), v.view(shape[0], 3, 1)).squeeze(-1) * 2.0
     return a - b + c
 

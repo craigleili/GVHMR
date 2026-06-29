@@ -228,8 +228,8 @@ def create_skeleton_mesh(p1, p2, radius, color, resolution=4, return_merged=True
     # Compute an orthogonal vector
     x_vec = torch.tensor([1, 0, 0], device=p1.device).float().unsqueeze(0).repeat(N, 1)  # (N, 3)
     y_vec = torch.tensor([0, 1, 0], device=p1.device).float().unsqueeze(0).repeat(N, 1)
-    ortho_vec = torch.cross(unit_seg_dir, x_vec, dim=-1)  # (N, 3)
-    ortho_vec_ = torch.cross(unit_seg_dir, y_vec, dim=-1)  # (N, 3)  backup
+    ortho_vec = torch.linalg.cross(unit_seg_dir, x_vec, dim=-1)  # (N, 3)
+    ortho_vec_ = torch.linalg.cross(unit_seg_dir, y_vec, dim=-1)  # (N, 3)  backup
     ortho_vec = torch.where(ortho_vec.norm(dim=-1, keepdim=True) > 1e-3, ortho_vec, ortho_vec_)
 
     # Get circle points on two ends

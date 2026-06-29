@@ -356,7 +356,7 @@ def compute_T_ayf2az(joints, inverse=False):
     x_dir = F.pad(F.normalize(RL_xy, 2, -1), (0, 1), value=0)  # (B, 3)
     y_dir = torch.zeros_like(x_dir)
     y_dir[..., 2] = 1
-    z_dir = torch.cross(x_dir, y_dir, dim=-1)
+    z_dir = torch.linalg.cross(x_dir, y_dir, dim=-1)
     R_ayf2az = torch.stack([x_dir, y_dir, z_dir], dim=-1)  # (B, 3, 3)
     R_ayf2az[I_mask] = torch.eye(3).to(R_ayf2az)
 
@@ -392,7 +392,7 @@ def compute_T_ayfz2ay(joints, inverse=False):
     x_dir[:, [0, 2]] = F.normalize(RL_xz, 2, -1)
     y_dir = torch.zeros_like(x_dir)
     y_dir[..., 1] = 1  # (B, 3)
-    z_dir = torch.cross(x_dir, y_dir, dim=-1)
+    z_dir = torch.linalg.cross(x_dir, y_dir, dim=-1)
     R_ayfz2ay = torch.stack([x_dir, y_dir, z_dir], dim=-1)  # (B, 3, 3)
     R_ayfz2ay[I_mask] = torch.eye(3).to(R_ayfz2ay)
 
@@ -448,7 +448,7 @@ def compute_root_quaternion_ay(joints):
     x_dir[:, [0, 2]] = F.normalize(RL_xz, 2, -1)
     y_dir = torch.zeros_like(x_dir)
     y_dir[..., 1] = 1  # (B, 3)
-    z_dir = torch.cross(x_dir, y_dir, dim=-1)
+    z_dir = torch.linalg.cross(x_dir, y_dir, dim=-1)
 
     z_dir[..., 2] += 1e-9
     pos_z_vec = torch.tensor([0, 0, 1]).to(joints.device).float()  # (3,)

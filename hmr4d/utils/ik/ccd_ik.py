@@ -135,7 +135,7 @@ class CCD_IK:
         if count > 0:
             x_vec_avg = matrix.normalize(x_vec_sum / count)
             y_vec_avg = matrix.normalize(y_vec_sum / count)
-            z_vec_avg = torch.cross(x_vec_avg, y_vec_avg, dim=-1)
+            z_vec_avg = torch.linalg.cross(x_vec_avg, y_vec_avg, dim=-1)
             solved_rot = torch.stack([x_vec_avg, y_vec_avg, z_vec_avg], dim=-1)  # column
 
             parent_rot = matrix.get_rotation(self.global_mat)[..., self.parent[i], :, :]

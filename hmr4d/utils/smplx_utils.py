@@ -319,9 +319,9 @@ def quat_mul_vec(q, x):
     :return: the resulting array of rotated vectors
     """
     # t = 2.0 * np.cross(q[..., 1:], x)
-    t = 2.0 * torch.cross(q[..., 1:], x)
+    t = 2.0 * torch.linalg.cross(q[..., 1:], x)
     # res = x + q[..., 0][..., np.newaxis] * t + np.cross(q[..., 1:], t)
-    res = x + q[..., 0][..., None] * t + torch.cross(q[..., 1:], t)
+    res = x + q[..., 0][..., None] * t + torch.linalg.cross(q[..., 1:], t)
 
     return res
 
@@ -373,7 +373,7 @@ def normalize_joints(joints):
     x_dir = F.pad(F.normalize(LR_xy, 2, -1), (0, 1), "constant", 0)  # (B, *, 3)
     z_dir = torch.zeros_like(x_dir)  # (B, *, 3)
     z_dir[..., 2] = 1
-    y_dir = torch.cross(z_dir, x_dir, dim=-1)
+    y_dir = torch.linalg.cross(z_dir, x_dir, dim=-1)
 
     joints_normalized = (joints - joints[..., [0], :]) @ torch.stack([x_dir, y_dir, z_dir], dim=-1)
     return joints_normalized
@@ -396,7 +396,7 @@ def compute_Rt_af2az(joints, inverse=False):
     x_dir = F.pad(F.normalize(LR_xy, 2, -1), (0, 1), "constant", 0)  # (B, 3)
     z_dir = torch.zeros_like(x_dir)
     z_dir[..., 2] = 1
-    y_dir = torch.cross(z_dir, x_dir, dim=-1)
+    y_dir = torch.linalg.cross(z_dir, x_dir, dim=-1)
     R_af2az = torch.stack([x_dir, y_dir, z_dir], dim=-1)  # (B, 3, 3)
     R_af2az[I_mask] = torch.eye(3).to(R_af2az)
 

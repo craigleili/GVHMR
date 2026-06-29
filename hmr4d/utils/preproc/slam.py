@@ -29,7 +29,7 @@ class SLAMModel(object):
             intrinsics = intrinsics.clone()
 
         self.dpvo_cfg = str(PROJ_ROOT / "third-party/DPVO/config/default.yaml")
-        self.dpvo_ckpt = "inputs/checkpoints/dpvo/dpvo.pth"
+        self.dpvo_ckpt = str(PROJ_ROOT / "inputs/checkpoints/dpvo/dpvo.pth")
 
         self.buffer = buffer
         self.times = []
